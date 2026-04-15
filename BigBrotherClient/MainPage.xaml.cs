@@ -1,5 +1,7 @@
 ﻿namespace BigBrotherClient
 {
+    using System.Net.Sockets;
+    using System.Text;
     public partial class MainPage : ContentPage
     {
         int count = 0;
@@ -7,18 +9,27 @@
         public MainPage()
         {
             InitializeComponent();
+
+            SendPing();
         }
 
-        private void OnCounterClicked(object sender, EventArgs e)
+        async Task SendPing()
         {
-            count++;
+            try
+            {
 
-            if (count == 1)
-                CounterBtn.Text = $"Clicked {count} time";
-            else
-                CounterBtn.Text = $"Clicked {count} times";
+                System.Diagnostics.Debug.WriteLine("Pinguje cie");
+                using TcpClient client = new TcpClient();
+                await client.ConnectAsync("10.10.10.114", 6767);
 
-            SemanticScreenReader.Announce(CounterBtn.Text);
+                var stream = client.GetStream();
+                var msg = Encoding.UTF8.GetBytes("PING");
+
+                await stream.WriteAsync(msg, 0, msg.Length);
+            } catch (Exception e)
+            {
+                System.Diagnostics.Debug.WriteLine(e.ToString());
+            }
         }
     }
 
